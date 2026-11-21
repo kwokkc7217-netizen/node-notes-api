@@ -15,7 +15,7 @@ import {
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 
-const API_BASE = "https://node-notes-api-2he1.onrender.com";
+const API_BASE = "https://notes.hkdailyplaces.win";
 
 export default function App() {
   const [notes, setNotes] = useState([]);
