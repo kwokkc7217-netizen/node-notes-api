@@ -1,6 +1,6 @@
 // mobile/App.js — Expo React Native client for node-notes-api
-// 對應 Hutchison 技能：React Native、REST API 串接
-// Backend: https://node-notes-api-2he1.onrender.com （Express + Postgres）
+// Covers Hutchison skills: React Native, REST API integration
+// Backend: https://node-notes-api-2he1.onrender.com (Express + Postgres)
 
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -20,11 +20,11 @@ const API_BASE = "https://notes.hkdailyplaces.win";
 export default function App() {
   const [notes, setNotes] = useState([]);
   const [text, setText] = useState("");
-  const [loading, setLoading] = useState(true); // 第一次載入
-  const [refreshing, setRefreshing] = useState(false); // 下拉 refresh
-  const [hello, setHello] = useState(""); // /api/hello 狀態
+  const [loading, setLoading] = useState(true); // First load
+  const [refreshing, setRefreshing] = useState(false); // Pull to refresh
+  const [hello, setHello] = useState(""); // /api/hello status
   const [error, setError] = useState("");
-  const [deletingId, setDeletingId] = useState(null); // 等緊 confirm 嘅 note id（Modal 用，Alert 喺 web 版係空 function）
+  const [deletingId, setDeletingId] = useState(null); // ID of the note waiting for confirm (used by the Modal; Alert is a no-op on web)
 
   // ---- API calls ----
   async function loadNotes() {
@@ -67,7 +67,7 @@ export default function App() {
       });
       if (!res.ok) throw new Error(`POST /api/notes -> ${res.status}`);
       const created = await res.json();
-      setNotes((prev) => [created, ...prev]); // 新嘅放最前（同 API 嘅 DESC 一致）
+      setNotes((prev) => [created, ...prev]); // Newest first (matches the API's DESC order)
       setText("");
     } catch (e) {
       setError(e.message);
@@ -75,7 +75,7 @@ export default function App() {
   }
 
   function confirmDelete(id) {
-    setDeletingId(id); // 開 Modal confirm（唔用 Alert.alert：react-native-web 嗰個係空 function，web 版撳落去會無反應）
+    setDeletingId(id); // Open the Modal confirm (not Alert.alert: react-native-web's version is a no-op, so tapping it on web does nothing)
   }
 
   async function deleteNote(id) {

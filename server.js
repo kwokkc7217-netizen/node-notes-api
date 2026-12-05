@@ -1,28 +1,28 @@
-// node-notes-api — Express + Postgres 練習
-// 對應 Hutchison 技能：JavaScript、REST API design、SQL
-// 同之前個 Java 版 /api/hello 係同一個 API，兩種語言實現（見工可以講）
+// node-notes-api — Express + Postgres practice project
+// Covers Hutchison skills: JavaScript, REST API design, SQL
+// Same /api/hello as the earlier Java version, in two languages (worth mentioning at interviews)
 
 const express = require("express");
 const cors = require("cors");
 const { Pool } = require("pg");
 
 const app = express();
-app.use(cors()); // 俾 browser 版（Expo web）跨域打 API；React Native 本身唔理 CORS
-app.use(express.json()); // 讀 POST 嘅 JSON body
+app.use(cors()); // Lets the browser version (Expo web) call the API cross-origin; React Native ignores CORS
+app.use(express.json()); // Parse JSON bodies on POST requests
 
 const PORT = process.env.PORT || 3000;
 
-// 有 DATABASE_URL 先連 DB；冇就 notes 功能停用，但 hello 照行
-// Render 嗰邊會喺 Environment 加 DATABASE_URL（Neon 俾嘅 connection string）
+// Connect to the DB only when DATABASE_URL is set; without it, notes are disabled but hello still works
+// On Render, DATABASE_URL is set in Environment (the connection string from Neon)
 const pool = process.env.DATABASE_URL
   ? new Pool({
       connectionString: process.env.DATABASE_URL,
-      ssl: { rejectUnauthorized: false }, // Neon 要 SSL；免費 DB 唔驗證 CA
+      ssl: { rejectUnauthorized: false }, // Neon requires SSL; the free DB does not verify the CA
     })
   : null;
 
 if (pool) {
-  // 起機嗰陣確保張枱存在（唔存在先 create，唔會洗走舊資料）
+  // Make sure the table exists on startup (create only if missing, never wipes old data)
   pool
     .query(
       `CREATE TABLE IF NOT EXISTS notes (
@@ -37,13 +37,13 @@ if (pool) {
   console.log("[db] no DATABASE_URL — /api/notes disabled, /api/hello still works");
 }
 
-// ---- 同 Java 版一樣嘅 hello（對照學習）----
+// ---- Same hello as the Java version (for comparison) ----
 app.get("/api/hello", (req, res) => {
   const name = req.query.name || "World";
   res.json({ message: `Hello, ${name}! [node]` });
 });
 
-// ---- notes CRUD（要 DB）----
+// ---- notes CRUD (needs DB) ----
 function needDb(res) {
   if (!pool) {
     res.status(503).json({ error: "database not configured (set DATABASE_URL)" });
@@ -52,14 +52,14 @@ function needDb(res) {
   return false;
 }
 
-// 讀晒所有 notes
+// Read all notes
 app.get("/api/notes", async (req, res) => {
   if (needDb(res)) return;
   const { rows } = await pool.query("SELECT * FROM notes ORDER BY id DESC");
   res.json(rows);
 });
 
-// 讀一條
+// Read one note
 app.get("/api/notes/:id", async (req, res) => {
   if (needDb(res)) return;
   const { rows } = await pool.query("SELECT * FROM notes WHERE id = $1", [req.params.id]);
@@ -67,12 +67,12 @@ app.get("/api/notes/:id", async (req, res) => {
   res.json(rows[0]);
 });
 
-// 新增一條
+// Add one note
 app.post("/api/notes", async (req, res) => {
   if (needDb(res)) return;
   const text = (req.body.text || "").trim();
   if (!text) return res.status(400).json({ error: "text is required" });
-  // $1 係 parameterized query，防 SQL injection（見工可以講）
+  // $1 is a parameterized query, prevents SQL injection (worth mentioning at interviews)
   const { rows } = await pool.query(
     "INSERT INTO notes (text) VALUES ($1) RETURNING *",
     [text]
@@ -80,7 +80,7 @@ app.post("/api/notes", async (req, res) => {
   res.status(201).json(rows[0]);
 });
 
-// 刪除一條
+// Delete one note
 app.delete("/api/notes/:id", async (req, res) => {
   if (needDb(res)) return;
   const { rowCount } = await pool.query("DELETE FROM notes WHERE id = $1", [req.params.id]);
