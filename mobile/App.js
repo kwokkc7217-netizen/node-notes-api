@@ -1,6 +1,6 @@
 // mobile/App.js — Expo React Native client for node-notes-api
 // Covers Hutchison skills: React Native, REST API integration
-// Backend: https://node-notes-api-2he1.onrender.com (Express + Postgres)
+// Backend: https://notes.hkdailyplaces.win (Express + Postgres)
 
 import { useCallback, useEffect, useState } from "react";
 import {

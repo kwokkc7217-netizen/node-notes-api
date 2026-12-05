@@ -13,7 +13,7 @@ app.use(express.json()); // Parse JSON bodies on POST requests
 const PORT = process.env.PORT || 3000;
 
 // Connect to the DB only when DATABASE_URL is set; without it, notes are disabled but hello still works
-// On Render, DATABASE_URL is set in Environment (the connection string from Neon)
+// On EC2, DATABASE_URL is passed to the container with -e (the connection string from Neon)
 const pool = process.env.DATABASE_URL
   ? new Pool({
       connectionString: process.env.DATABASE_URL,
